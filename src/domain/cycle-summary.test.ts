@@ -40,6 +40,7 @@ const base: CycleInput = {
   incomes: [],
   entries: [],
   paidKeys: new Set(),
+  fundStarts: new Map([1, 2, 3, 4].map((id) => [id, "2026-11-25"])),
 };
 
 describe("computeCycle, simple mode", () => {
@@ -83,6 +84,55 @@ describe("computeCycle, simple mode", () => {
     expect(summary.safeToSpend).toBe(215000);
     expect(summary.dailyAllowance).toBe(15357);
     expect(summary.status).toBe("healthy");
+  });
+});
+
+describe("computeCycle, bill set-asides", () => {
+  const savingSince = new Map([[1, "2026-10-01"]]);
+
+  it("spreads a monthly bill over the paychecks before it is due", () => {
+    const summary = computeCycle({
+      ...base,
+      offset: 1,
+      bills: [rent],
+      fundStarts: savingSince,
+    });
+    expect(summary.cycle.start).toBe("2026-12-04");
+    expect(summary.bills).toBe(0);
+    expect(summary.setAside).toBeLessThan(rent.amount);
+    expect(summary.safeToSpend).toBe(base.payAmount - summary.setAside);
+  });
+
+  it("lists what each bill takes from the paycheck and what it keeps for later", () => {
+    const summary = computeCycle({
+      ...base,
+      offset: 1,
+      bills: [rent],
+      fundStarts: savingSince,
+    });
+    expect(summary.setAsides).toEqual([
+      expect.objectContaining({
+        name: "Rent",
+        amount: summary.setAside,
+        carried: summary.carried,
+        nextDue: "2027-01-01",
+      }),
+    ]);
+  });
+
+  it("holds the saved money back in ledger mode", () => {
+    const input: CycleInput = {
+      ...base,
+      mode: "ledger",
+      openingBalance: 300000,
+      openingBalanceDate: "2026-11-25",
+      offset: 1,
+      bills: [rent],
+      fundStarts: savingSince,
+    };
+    const summary = computeCycle(input);
+    expect(summary.carried).toBeGreaterThan(0);
+    expect(summary.safeToSpend).toBe(300000 + base.payAmount - summary.carried);
   });
 });
 

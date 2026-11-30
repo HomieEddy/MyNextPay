@@ -7,10 +7,10 @@ import {
 } from "./safe-to-spend";
 
 describe("simpleSafeToSpend", () => {
-  it("is income minus bills minus unexpected expenses", () => {
+  it("is income minus bill set-asides minus unexpected expenses", () => {
     const safe = simpleSafeToSpend({
       income: [215000],
-      bills: [125000, 7000],
+      setAside: [125000, 7000],
       unexpected: [48000],
     });
     expect(safe).toBe(35000);
@@ -18,7 +18,11 @@ describe("simpleSafeToSpend", () => {
 
   it("can go negative", () => {
     expect(
-      simpleSafeToSpend({ income: [100000], bills: [120000], unexpected: [] }),
+      simpleSafeToSpend({
+        income: [100000],
+        setAside: [120000],
+        unexpected: [],
+      }),
     ).toBe(-20000);
   });
 });
@@ -29,6 +33,7 @@ describe("ledgerSafeToSpend", () => {
       balance: 240000,
       incomeStillExpected: [],
       billsStillDue: [125000, 14200],
+      heldForLaterBills: 0,
     });
     expect(safe).toBe(100800);
   });
@@ -38,13 +43,25 @@ describe("ledgerSafeToSpend", () => {
       balance: 200000,
       incomeStillExpected: [],
       billsStillDue: [50000],
+      heldForLaterBills: 0,
     });
     const after = ledgerSafeToSpend({
       balance: 150000,
       incomeStillExpected: [],
       billsStillDue: [],
+      heldForLaterBills: 0,
     });
     expect(after).toBe(before);
+  });
+
+  it("keeps money saved for later bills out of reach", () => {
+    const safe = ledgerSafeToSpend({
+      balance: 240000,
+      incomeStillExpected: [],
+      billsStillDue: [125000],
+      heldForLaterBills: 60000,
+    });
+    expect(safe).toBe(55000);
   });
 });
 

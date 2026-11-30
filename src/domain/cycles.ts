@@ -94,3 +94,19 @@ export function paySchedule(
     startDate: anchor,
   };
 }
+
+/** Every payday from the one starting the cycle that contains `from`, through `to`. */
+export function paydaysBetween(
+  anchor: IsoDate,
+  frequency: PayFrequency,
+  from: IsoDate,
+  to: IsoDate,
+): IsoDate[] {
+  const paydays: IsoDate[] = [];
+  let cycle = cycleFor(anchor, frequency, from);
+  while (cycle.start <= to) {
+    paydays.push(cycle.start);
+    cycle = cycleFor(anchor, frequency, cycle.nextPayday);
+  }
+  return paydays;
+}

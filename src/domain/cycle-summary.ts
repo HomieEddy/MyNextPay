@@ -1,5 +1,13 @@
+import {
+  cycleSetAsides,
+  type SetAside,
+  totalCarried,
+  totalSetAside,
+} from "./cycle-set-asides";
 import { type Cycle, cycleFor, daysLeft, type PayFrequency } from "./cycles";
 import { type IsoDate, isBetween } from "./dates";
+import type { LedgerEntry } from "./ledger-safe";
+import { ledgerSafe } from "./ledger-safe";
 import { type Cents, sumCents } from "./money";
 import {
   type Occurrence,
@@ -7,24 +15,15 @@ import {
   paycheckItem,
   type ScheduledItem,
 } from "./occurrences";
-import {
-  dailyAllowance,
-  ledgerBalance,
-  ledgerSafeToSpend,
-  simpleSafeToSpend,
-} from "./safe-to-spend";
+import { dailyAllowance, simpleSafeToSpend } from "./safe-to-spend";
 import { type CycleStatus, cycleStatus } from "./status";
 
+export type { SetAside } from "./cycle-set-asides";
+export type { LedgerEntry } from "./ledger-safe";
 export type { Occurrence, ScheduledItem } from "./occurrences";
 export { paidKey } from "./occurrences";
 
 export type TrackingMode = "simple" | "ledger";
-
-export type LedgerEntry = {
-  kind: "expense" | "income" | "unexpected";
-  amount: Cents;
-  date: IsoDate;
-};
 
 export type CycleInput = {
   today: IsoDate;
@@ -42,6 +41,8 @@ export type CycleInput = {
   entries: LedgerEntry[];
   /** Keys from `paidKey()` for bill occurrences that were marked paid. */
   paidKeys: ReadonlySet<string>;
+  /** The day each bill (by id) started being saved for. */
+  fundStarts: ReadonlyMap<number, IsoDate>;
 };
 
 export type CycleSummary = {
@@ -52,7 +53,13 @@ export type CycleSummary = {
   status: CycleStatus;
   floor: Cents;
   income: Cents;
+  /** Bills due this cycle. */
   bills: Cents;
+  /** Put aside from this cycle's income so every bill is covered when due. */
+  setAside: Cents;
+  /** Left in the bill funds after this cycle, for bills due later. */
+  carried: Cents;
+  setAsides: SetAside[];
   spent: Cents;
   billOccurrences: Occurrence[];
   incomeOccurrences: Occurrence[];
@@ -62,49 +69,6 @@ export type CycleSummary = {
 
 function totalOf(rows: Occurrence[]): Cents {
   return sumCents(rows.map((row) => row.amount));
-}
-
-/** Money in the account today: opening balance, plus everything that happened since it was set. */
-function balanceToday(input: CycleInput, incomes: ScheduledItem[]): Cents {
-  const from = input.openingBalanceDate;
-  if (!from) return input.openingBalance;
-  const { today, paidKeys } = input;
-  const received = occurrencesOf(incomes, from, today, today, paidKeys).map(
-    (o) => o.amount,
-  );
-  const paidBills = occurrencesOf(input.bills, from, today, today, paidKeys)
-    .filter((o) => o.paid)
-    .map((o) => -o.amount);
-  const logged = input.entries
-    .filter((e) => e.date >= from && e.date <= today)
-    .map((e) => (e.kind === "income" ? e.amount : -e.amount));
-  return ledgerBalance(input.openingBalance, [
-    ...received,
-    ...paidBills,
-    ...logged,
-  ]);
-}
-
-function ledgerSafe(
-  input: CycleInput,
-  cycle: Cycle,
-  bills: Occurrence[],
-  incomes: ScheduledItem[],
-): Cents {
-  const expected = occurrencesOf(
-    incomes,
-    cycle.start,
-    cycle.end,
-    input.today,
-    input.paidKeys,
-  )
-    .filter((o) => o.date > input.today)
-    .map((o) => o.amount);
-  return ledgerSafeToSpend({
-    balance: balanceToday(input, incomes),
-    incomeStillExpected: expected,
-    billsStillDue: bills.filter((b) => !b.paid).map((b) => b.amount),
-  });
 }
 
 export function computeCycle(input: CycleInput): CycleSummary {
@@ -138,15 +102,17 @@ export function computeCycle(input: CycleInput): CycleSummary {
       .map((e) => e.amount),
   );
   const income = totalOf(incomes);
-  const billTotal = totalOf(bills);
+  const setAsides = cycleSetAsides({ ...input, cycle });
+  const setAside = totalSetAside(setAsides);
+  const carried = totalCarried(setAsides);
   const safeToSpend =
     mode === "simple"
       ? simpleSafeToSpend({
           income: [income],
-          bills: [billTotal],
+          setAside: [setAside],
           unexpected: [spent],
         })
-      : ledgerSafe(input, cycle, bills, incomeItems);
+      : ledgerSafe(input, cycle, bills, incomeItems, carried);
   const isCurrent = input.offset === 0;
   const days =
     mode === "simple"
@@ -162,7 +128,10 @@ export function computeCycle(input: CycleInput): CycleSummary {
     status: cycleStatus(safeToSpend, input.floor),
     floor: input.floor,
     income,
-    bills: billTotal,
+    bills: totalOf(bills),
+    setAside,
+    carried,
+    setAsides,
     spent,
     billOccurrences: bills,
     incomeOccurrences: incomes,

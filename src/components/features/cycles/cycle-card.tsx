@@ -25,12 +25,13 @@ export function CycleCard({ card }: { card: CycleCardView }) {
           In<b className="num">{card.income}</b>
         </span>
         <span>
-          Bills<b className="num">{card.bills}</b>
+          Set aside<b className="num">{card.setAside}</b>
         </span>
         <span>
           Per day<b className="num">{card.perDay}</b>
         </span>
       </span>
+      <p className="small mt-2.5">{card.billsNote}</p>
       {card.href && (
         <Link href={card.href} className="link">
           Open on Home

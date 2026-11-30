@@ -2,14 +2,14 @@ import type { DonutPart } from "@/components/ui/donut";
 import type { CycleSummary } from "@/domain/cycle-summary";
 import { formatMoney } from "@/domain/money";
 
-/** Where this cycle's income goes: bills, logged spending, and what's left. */
+/** Where this cycle's income goes: bill set-asides, logged spending, and what's left. */
 export function spendParts(summary: CycleSummary): DonutPart[] {
   const left = summary.safeToSpend;
   const parts: DonutPart[] = [
     {
-      label: "Bills",
-      value: summary.bills,
-      display: formatMoney(summary.bills),
+      label: "Set aside",
+      value: summary.setAside,
+      display: formatMoney(summary.setAside),
       color: "var(--color-orange)",
     },
     {

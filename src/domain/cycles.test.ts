@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cycleFor, daysLeft, shiftPayday } from "./cycles";
+import { cycleFor, daysLeft, paydaysBetween, shiftPayday } from "./cycles";
 
 describe("cycleFor", () => {
   it("finds the biweekly cycle containing today", () => {
@@ -61,5 +61,19 @@ describe("cycleFor", () => {
 
   it("handles leap years for monthly pay", () => {
     expect(shiftPayday("2028-01-30", "monthly", 1)).toBe("2028-02-29");
+  });
+});
+
+describe("paydaysBetween", () => {
+  it("starts with the payday of the cycle containing the first day", () => {
+    expect(
+      paydaysBetween("2026-11-06", "biweekly", "2026-11-25", "2026-12-31"),
+    ).toEqual(["2026-11-20", "2026-12-04", "2026-12-18"]);
+  });
+
+  it("keeps monthly paydays on the anchor's day after a short month", () => {
+    expect(
+      paydaysBetween("2026-01-31", "monthly", "2026-02-10", "2026-04-30"),
+    ).toEqual(["2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30"]);
   });
 });

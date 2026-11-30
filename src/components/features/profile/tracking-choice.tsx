@@ -9,7 +9,7 @@ const OPTIONS: {
   {
     value: "simple",
     title: "Just my paychecks",
-    body: "Each payday starts fresh. Your paycheck minus that cycle's bills is what you can spend. Only log the big surprises, like a car repair.",
+    body: "Each payday sets aside a share of your upcoming bills. What's left of your paycheck is what you can spend. Only log the big surprises, like a car repair.",
     tag: "Low effort",
   },
   {

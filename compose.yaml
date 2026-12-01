@@ -1,11 +1,11 @@
-# Local run: docker compose up --build  (then open http://localhost:3000)
+# Local run: docker compose up --build  (then open http://localhost:3001)
 # On Coolify, prefer the Dockerfile build pack; see docs/deploy-coolify.md.
 services:
   nextpay:
     build: .
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "3001:3000"
     environment:
       TZ: ${TZ:-America/Toronto}
       TRUST_PROXY: ${TRUST_PROXY:-false}

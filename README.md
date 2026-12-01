@@ -105,7 +105,7 @@ SETUP_CODE=$SETUP_CODE docker compose up -d --build
 
 Data lives in the `nextpay-data` Docker volume. The container runs as a non-root user with uid/gid 1001; if you swap the volume for a bind mount such as `./data:/data`, run `sudo chown -R 1001:1001 data` first.
 
-Check it's up with `curl http://localhost:3000/api/health`.
+Check it's up with `curl http://localhost:3001/api/health`.
 
 ### Keeping it private
 

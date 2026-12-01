@@ -1,26 +1,33 @@
 import { type Cents, sumCents } from "./money";
 
-/** Simple mode: each payday starts fresh. Only big one-offs are logged. */
+/** Simple mode: this cycle's income, minus what it sets aside for bills, minus big one-offs. */
 export function simpleSafeToSpend(input: {
   income: Cents[];
-  bills: Cents[];
+  setAside: Cents[];
   unexpected: Cents[];
 }): Cents {
   return (
-    sumCents(input.income) - sumCents(input.bills) - sumCents(input.unexpected)
+    sumCents(input.income) -
+    sumCents(input.setAside) -
+    sumCents(input.unexpected)
   );
 }
 
-/** Ledger mode: the real balance, plus income still coming, minus bills not yet paid. */
+/**
+ * Ledger mode: the real balance, plus income still coming, minus bills not yet
+ * paid, minus what must stay in the bill funds for bills after this cycle.
+ */
 export function ledgerSafeToSpend(input: {
   balance: Cents;
   incomeStillExpected: Cents[];
   billsStillDue: Cents[];
+  heldForLaterBills: Cents;
 }): Cents {
   return (
     input.balance +
     sumCents(input.incomeStillExpected) -
-    sumCents(input.billsStillDue)
+    sumCents(input.billsStillDue) -
+    input.heldForLaterBills
   );
 }
 

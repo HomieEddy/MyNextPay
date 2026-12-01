@@ -19,21 +19,22 @@ It's a single-person tool you host yourself. You enter your own pay schedule, bi
 ## How it works
 
 - **A cycle runs from one payday to the day before the next.** Weekly, every two weeks or monthly, anchored to a payday you pick.
-- **Every payday restarts the math.** A surplus or shortfall never carries into the next cycle.
-- **Safe to spend** is what's left of the cycle's income after the bills it has to cover. It comes with a daily budget and a plain status: *healthy*, *tight* (below your floor) or *deficit*.
+- **Bills are set aside ahead of time.** Each paycheck puts away an even share of every upcoming bill, so each bill is fully covered on its due date. Big bills are spread over the paydays before them (a yearly bill over about a year of paychecks) instead of landing on one cycle.
+- **Spending money restarts each payday.** Apart from what's saved for bills, a surplus or shortfall never carries into the next cycle.
+- **Safe to spend** is what's left of the cycle's income after its bill set-asides. It comes with a daily budget and a plain status: *healthy*, *tight* (below your floor) or *deficit*.
 - **Every number is traceable.** Tap a total to see the items that make it up.
 
 You choose one of two tracking modes in onboarding, and can switch any time in Settings:
 
 | Mode | Safe to spend | What you log |
 |---|---|---|
-| **Simple** (default) | cycle income − cycle bills − unexpected expenses | Only the big surprises, like a car repair. Bills log themselves. |
-| **Ledger** | your balance + income still expected − bills still unpaid | Every purchase and deposit, starting from your real bank balance. |
+| **Simple** (default) | cycle income − cycle set-asides − unexpected expenses | Only the big surprises, like a car repair. Bills log themselves. |
+| **Ledger** | your balance + income still expected − bills still unpaid − money saved for later bills | Every purchase and deposit, starting from your real bank balance. |
 
 ## Features
 
-- **Home:** the safe-to-spend number, days left, daily budget, a low-balance banner when you dip below your floor, and stacked cards for bills, income and spending. Step back and forth between cycles.
-- **Cycles:** the next six paydays side by side, with the tight ones called out.
+- **Home:** the safe-to-spend number, days left, daily budget, a low-balance banner when you dip below your floor, and stacked cards for bills, income and spending. The Bills sheet lists what's due this cycle and what each bill takes from this paycheck. Step back and forth between cycles.
+- **Cycles:** the next six paydays side by side, with how much each sets aside, the bills it pays, what stays saved for later bills, and the tight ones called out.
 - **Calendar:** month and week views of every payday and bill, with paid bills marked off.
 - **Recurring:** bills and extra income on a schedule (a weekday every 1 to 4 weeks, a day of the month, or every N days). Auto-pay bills mark themselves paid on their due date.
 - **Settings:** pay profile, tracking mode, floor and warning, sign out, and your data: download a backup, restore one, load sample data, or start clean.

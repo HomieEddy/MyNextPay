@@ -1,14 +1,10 @@
+import type { SetAsideRow } from "@/lib/set-aside-rows";
 import { BillCheck } from "./bill-check";
 import { MarkAllPaidButton } from "./mark-all-paid-button";
+import { SetAsideList } from "./set-aside-list";
 import type { SheetRow } from "./sheet-rows";
 
-export function BillsSheet({
-  rows,
-  total,
-}: {
-  rows: SheetRow[];
-  total: string;
-}) {
+function DueList({ rows, total }: { rows: SheetRow[]; total: string }) {
   if (rows.length === 0)
     return <div className="past">No bills due this cycle.</div>;
   return (
@@ -36,9 +32,28 @@ export function BillsSheet({
           .map((row) => ({ itemId: row.itemId, dueDate: row.date }))}
       />
       <p className="small mt-3">
-        Total reserved: {total}. Paying a bill doesn't change safe-to-spend; it
+        Due this cycle: {total}. Paying a bill doesn't change safe-to-spend; it
         was already set aside.
       </p>
+    </>
+  );
+}
+
+export function BillsSheet({
+  rows,
+  total,
+  setAsides,
+  setAsideTotal,
+}: {
+  rows: SheetRow[];
+  total: string;
+  setAsides: SetAsideRow[];
+  setAsideTotal: string;
+}) {
+  return (
+    <>
+      <DueList rows={rows} total={total} />
+      <SetAsideList rows={setAsides} total={setAsideTotal} />
     </>
   );
 }

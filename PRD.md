@@ -13,10 +13,11 @@ Someone paid on a fixed, frequent schedule — biweekly by default — who think
 ## The money model
 
 - **Cycles are the unit of everything.** A cycle runs from one payday to the next, anchored to a payday and a frequency (weekly, biweekly, or monthly). Previous, current, and next cycles are all navigable, and a custom date window can be inspected too.
-- **Safe-to-spend** = opening balance + the cycle's expected income − bills still due in that cycle, adjusted by any one-off transactions dated inside it.
-- **Cycles are self-contained.** A surplus or shortfall never carries into the next cycle; each payday restarts the math. This is the product's defining rule.
-- **Every figure is traceable.** The headline number, the income it assumes, the bills it reserves, and the transactions that moved it are all visible in the same view.
-- **Status is explicit.** A cycle is *healthy* (at or above your floor), *tight* (below your floor), or in *deficit* (bills exceed income). A red number is shown plainly.
+- **Bills are funded ahead (sinking funds).** Every paycheck sets aside an even share of each upcoming bill, so the bill is fully covered on its due date by the paychecks before it. Large monthly, quarterly, or yearly bills are spread across many cycles instead of landing on one. What a bill's fund holds after a cycle carries into the next.
+- **Safe-to-spend** = opening balance + the cycle's expected income − the cycle's bill set-asides, adjusted by any one-off transactions dated inside it.
+- **Spending money is self-contained.** Apart from the bill funds, a surplus or shortfall never carries into the next cycle; each payday restarts the math.
+- **Every figure is traceable.** The headline number, the income it assumes, what each bill sets aside, and the transactions that moved it are all visible in the same view.
+- **Status is explicit.** A cycle is *healthy* (at or above your floor), *tight* (below your floor), or in *deficit* (set-asides exceed income). A red number is shown plainly.
 - **Daily allowance** divides what's left by the days remaining in the cycle, giving a per-day spending guide.
 
 ## What it does
@@ -25,7 +26,7 @@ Someone paid on a fixed, frequent schedule — biweekly by default — who think
 
 - A cycle navigator for previous / current / next period, plus a custom date range.
 - A safe-to-spend hero with days left, daily allowance, and status.
-- Supporting figures: total expected income (including the number of paychecks), committed bills, and the net effect of one-off transactions.
+- Supporting figures: total expected income (including the number of paychecks), bill set-asides, and the net effect of one-off transactions.
 - A low-balance banner that appears when the balance drops below your floor, explains the shortfall and days until payday, and lets you adjust the floor inline.
 - A safe-to-spend forecast for this cycle and the next two, as a small comparison chart plus per-cycle cards with status, bills landing, and daily allowance.
 - The cycle's transaction ledger: one-off expenses and income with description, optional category, amount, and date; search, type filter, category filter, edit, and delete.
@@ -41,8 +42,8 @@ Someone paid on a fixed, frequent schedule — biweekly by default — who think
 
 ### Cycles
 
-- A horizon of the next six pay periods, each showing inflow, bills due, safe-to-spend, and status.
-- Tight and deficit cycles call attention to themselves with a reason ("clustered bills," "bills exceed income").
+- A horizon of the next six pay periods, each showing inflow, the amount set aside for bills, bills due, money saved for later bills, safe-to-spend, and status.
+- Tight and deficit cycles call attention to themselves with a reason (for example, "set-asides exceed income").
 - A detail view for any cycle: projected balance, daily allowance, cycle length, income breakdown, bill-by-bill list, one-off transactions, and warnings.
 - Jump from any forecast cycle straight to that cycle on the Dashboard.
 
@@ -55,6 +56,7 @@ Someone paid on a fixed, frequent schedule — biweekly by default — who think
 ### Bills Due
 
 - Every scheduled bill falling due in the active cycle, with amounts and categories.
+- What each bill sets aside from this cycle's paycheck, its next due date, and what its fund holds afterwards.
 - Mark one bill paid, or mark all unpaid bills paid at once.
 - Paid bills are visually muted and feed the ledger as bill payments.
 

@@ -20,12 +20,12 @@ function spendText(summary: CycleSummary): CardText {
     };
   }
   const committed = Math.round(
-    (summary.bills / Math.max(1, summary.income)) * 100,
+    (summary.setAside / Math.max(1, summary.income)) * 100,
   );
   const detail =
     summary.spent > 0
       ? `${formatMoney(summary.spent)} unexpected`
-      : "Bills vs. free cash";
+      : "Set aside vs. free cash";
   return { title: "Breakdown", value: `${committed}% committed`, detail };
 }
 
@@ -43,8 +43,8 @@ export function homeCards(
   return [
     {
       title: "Bills",
-      value: formatMoney(summary.bills),
-      detail: `${paid} of ${bills.length} paid`,
+      value: formatMoney(summary.setAside),
+      detail: `Set aside · ${paid} of ${bills.length} paid`,
       tone: "bills",
       href: hrefFor("bills"),
     },

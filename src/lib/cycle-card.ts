@@ -13,10 +13,18 @@ export type CycleCardView = {
   safe: string;
   negative: boolean;
   income: string;
-  bills: string;
+  setAside: string;
+  billsNote: string;
   perDay: string;
   href: string | null;
 };
+
+/** Where the set-aside goes: bills due now, and what stays saved for later ones. */
+function billsNote(summary: CycleSummary): string {
+  const due = `${formatMoney(summary.bills)} in bills due`;
+  if (summary.carried <= 0) return due;
+  return `${due} · ${formatMoney(summary.carried)} saved for later bills`;
+}
 
 export function toCycleCard(
   summary: CycleSummary,
@@ -32,7 +40,8 @@ export function toCycleCard(
     safe: formatMoney(summary.safeToSpend),
     negative: summary.safeToSpend < 0,
     income: formatMoney(summary.income),
-    bills: formatMoney(summary.bills),
+    setAside: formatMoney(summary.setAside),
+    billsNote: billsNote(summary),
     perDay: formatMoney(summary.dailyAllowance),
     href: offsetHref(offset),
   };

@@ -24,7 +24,7 @@ export function IncomeSheet({
       </div>
       <p className="small mt-3">
         {simple
-          ? "Simple mode: no bank balance to track. Every payday starts fresh, and nothing carries over."
+          ? "Simple mode: no bank balance to track. Every payday starts fresh; only bill set-asides carry over."
           : `Total coming in this cycle: ${total}.`}
       </p>
     </>

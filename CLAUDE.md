@@ -113,10 +113,11 @@ tests/
 ## Domain rules (do not break these)
 
 - **A cycle runs from one payday to the day before the next.** It's derived from the anchor payday and the frequency (weekly, biweekly, monthly). Cycles are computed, not stored.
-- **Cycles are self-contained.** A surplus or shortfall never carries into the next cycle. Every payday restarts the math.
+- **Bills are funded ahead (sinking funds).** Each cycle sets aside, for every bill, the smallest even share per paycheck that has each due date in the next year fully covered by the paychecks on or before it (`domain/set-asides.ts`). A bill is saved for from the cycle it was added in; before that it is paid from the cycle it falls in. What a bill's fund holds after a cycle is its "carried" amount.
+- **Spending money is self-contained.** Apart from the bill funds, a surplus or shortfall never carries into the next cycle. Every payday restarts the math.
 - **Two tracking modes,** chosen in onboarding and switchable in Settings:
-  - **Simple** (default): `safeToSpend = cycle income − cycle bills − unexpected expenses`. Recurring bills log themselves. The user logs only big one-off "unexpected expenses" (a car repair, not lunch). No bank balance. Daily budget = `safeToSpend / cycle length in days`.
-  - **Ledger**: `balance = opening balance + every logged entry since (income +, spending and bill payments −)`, then `safeToSpend = balance + income still expected this cycle − bills still unpaid this cycle`. The user logs every transaction. Daily allowance = `safeToSpend / days left`.
+  - **Simple** (default): `safeToSpend = cycle income − cycle set-asides − unexpected expenses`. Recurring bills log themselves. The user logs only big one-off "unexpected expenses" (a car repair, not lunch). No bank balance. Daily budget = `safeToSpend / cycle length in days`.
+  - **Ledger**: `balance = opening balance + every logged entry since (income +, spending and bill payments −)`, then `safeToSpend = balance + income still expected this cycle − bills still unpaid this cycle − money carried in the bill funds for later bills`. The user logs every transaction. Daily allowance = `safeToSpend / days left`.
 - **Status:** `healthy` when safeToSpend ≥ floor, `tight` when 0 ≤ safeToSpend < floor, `deficit` when safeToSpend < 0. Always show the label text, never color alone.
 - **Paying a bill doesn't change safe-to-spend.** The money was already reserved. Marking paid only changes its state (and in Ledger mode, records the payment).
 - **Auto-pay bills** are marked paid automatically once their due date arrives (computed on read, not by a cron job).

@@ -24,5 +24,6 @@ export function loadCycle(db: Db, offset: number): CycleSummary | null {
     incomes: schedule.incomes,
     entries: schedule.entries,
     paidKeys: schedule.paidKeys,
+    fundStarts: schedule.fundStarts,
   });
 }

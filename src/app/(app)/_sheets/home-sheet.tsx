@@ -9,6 +9,7 @@ import type { CycleSummary } from "@/domain/cycle-summary";
 import { formatMoney } from "@/domain/money";
 import { toEntryRows } from "@/lib/entry-rows";
 import { offsetHref, sheetHref } from "@/lib/home-view";
+import { toSetAsideRows } from "@/lib/set-aside-rows";
 import { spendParts } from "@/lib/spend-parts";
 import { getDb } from "@/server/db/client";
 import { loadCycleEntries } from "@/server/queries/load-cycle-entries";
@@ -36,6 +37,8 @@ export function HomeSheet({ sheet, entryId, summary, offset }: Props) {
         <BillsSheet
           rows={toSheetRows(summary.billOccurrences, "due")}
           total={formatMoney(summary.bills)}
+          setAsides={toSetAsideRows(summary.setAsides)}
+          setAsideTotal={formatMoney(summary.setAside)}
         />
       </Sheet>
     );

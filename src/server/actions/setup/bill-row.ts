@@ -17,6 +17,7 @@ export function billRow(
     amount: bill.amount,
     scheduleKind: "monthly",
     dayOfMonth: bill.dayOfMonth,
+    everyMonths: 1,
     weekday: null,
     everyWeeks: null,
     everyDays: null,

@@ -3,7 +3,12 @@ import { addDays, daysBetween, type IsoDate, toDate, toIsoDate } from "./dates";
 
 export type Schedule =
   | { kind: "weekly"; weekday: number; everyWeeks: number; startDate: IsoDate }
-  | { kind: "monthly"; dayOfMonth: number; startDate: IsoDate }
+  | {
+      kind: "monthly";
+      dayOfMonth: number;
+      everyMonths: number;
+      startDate: IsoDate;
+    }
   | { kind: "interval"; everyDays: number; startDate: IsoDate };
 
 /** Every date the schedule falls on between `from` and `to`, both included. */
@@ -50,21 +55,29 @@ function dayInMonth(year: number, month: number, dayOfMonth: number): IsoDate {
   return toIsoDate(new Date(year, month, Math.min(dayOfMonth, last)));
 }
 
+/** Whole calendar months from `a` to `b`, ignoring the day. */
+function monthsBetween(a: Date, b: Date): number {
+  return (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
+}
+
+/** Counted in months from the start date's month, so "every 3 months" keeps its rhythm. */
 function monthlyDates(
   schedule: Extract<Schedule, { kind: "monthly" }>,
   from: IsoDate,
   to: IsoDate,
 ): IsoDate[] {
-  const start = from > schedule.startDate ? from : schedule.startDate;
-  const cursor = toDate(start);
+  const step = schedule.everyMonths;
+  if (step < 1) return [];
+  const anchor = toDate(schedule.startDate);
+  const gap = monthsBetween(anchor, toDate(from));
   const dates: IsoDate[] = [];
-  for (let m = 0; ; m++) {
+  for (let m = Math.max(0, Math.floor(gap / step)) * step; ; m += step) {
     const date = dayInMonth(
-      cursor.getFullYear(),
-      cursor.getMonth() + m,
+      anchor.getFullYear(),
+      anchor.getMonth() + m,
       schedule.dayOfMonth,
     );
     if (date > to) return dates;
-    if (date >= start) dates.push(date);
+    if (date >= from && date >= schedule.startDate) dates.push(date);
   }
 }

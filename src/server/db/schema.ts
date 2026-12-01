@@ -56,6 +56,7 @@ export const recurringItem = sqliteTable("recurring_item", {
   weekday: integer("weekday"),
   everyWeeks: integer("every_weeks"),
   dayOfMonth: integer("day_of_month"),
+  everyMonths: integer("every_months"),
   everyDays: integer("every_days"),
   startDate: text("start_date").notNull(),
   autoPay: integer("auto_pay", { mode: "boolean" }).notNull().default(false),

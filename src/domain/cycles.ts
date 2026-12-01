@@ -84,6 +84,7 @@ export function paySchedule(
     return {
       kind: "monthly",
       dayOfMonth: toDate(anchor).getDate(),
+      everyMonths: 1,
       startDate: anchor,
     };
   }

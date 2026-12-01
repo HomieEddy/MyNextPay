@@ -18,7 +18,12 @@ const monthly = (
   category: "Bills",
   amount,
   autoPay,
-  schedule: { kind: "monthly", dayOfMonth, startDate: "2026-01-01" },
+  schedule: {
+    kind: "monthly",
+    dayOfMonth,
+    everyMonths: 1,
+    startDate: "2026-01-01",
+  },
 });
 
 const rent = monthly(1, "Rent", 125000, 1);

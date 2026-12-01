@@ -19,6 +19,7 @@ export function toItemRow(data: RecurringOutput): RecurringItemInput {
         weekday: data.weekday,
         everyWeeks: data.everyWeeks,
         dayOfMonth: null,
+        everyMonths: null,
         everyDays: null,
       };
     case "monthly":
@@ -28,6 +29,7 @@ export function toItemRow(data: RecurringOutput): RecurringItemInput {
         weekday: null,
         everyWeeks: null,
         dayOfMonth: data.dayOfMonth,
+        everyMonths: data.everyMonths,
         everyDays: null,
       };
     case "interval":
@@ -37,6 +39,7 @@ export function toItemRow(data: RecurringOutput): RecurringItemInput {
         weekday: null,
         everyWeeks: null,
         dayOfMonth: null,
+        everyMonths: null,
         everyDays: data.everyDays,
       };
   }

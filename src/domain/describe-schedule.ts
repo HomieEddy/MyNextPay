@@ -17,10 +17,17 @@ export function ordinal(n: number): string {
   return `${n}${suffixes[n % 10] ?? "th"}`;
 }
 
+function describeMonthly(dayOfMonth: number, everyMonths: number): string {
+  const day = ordinal(dayOfMonth);
+  if (everyMonths === 1) return `Monthly on the ${day}`;
+  if (everyMonths === 12) return `Yearly on the ${day}`;
+  return `Every ${everyMonths} months on the ${day}`;
+}
+
 export function describeSchedule(schedule: Schedule): string {
   switch (schedule.kind) {
     case "monthly":
-      return `Monthly on the ${ordinal(schedule.dayOfMonth)}`;
+      return describeMonthly(schedule.dayOfMonth, schedule.everyMonths);
     case "weekly": {
       const day = WEEKDAYS[schedule.weekday] ?? "";
       return schedule.everyWeeks === 1

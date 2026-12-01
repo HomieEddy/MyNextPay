@@ -26,6 +26,8 @@ const recurringRow = z.object({
   weekday: z.number().int().nullable(),
   everyWeeks: z.number().int().nullable(),
   dayOfMonth: z.number().int().nullable(),
+  // Backups made before every-N-months existed don't have it; null means monthly.
+  everyMonths: z.number().int().nullable().default(null),
   everyDays: z.number().int().nullable(),
   startDate: isoDate,
   autoPay: z.boolean(),

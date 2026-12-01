@@ -8,6 +8,8 @@ import { Segmented } from "@/components/ui/segmented";
 import { SettingsRow } from "@/components/ui/settings-row";
 import { Switch } from "@/components/ui/switch";
 import { TextField } from "@/components/ui/text-field";
+import { weekdayDate } from "@/lib/format-date";
+import { previewDates } from "@/lib/schedule-preview";
 import type { RecurringInput } from "@/lib/schemas/recurring";
 import { useSubmit } from "@/lib/use-submit";
 import { saveRecurringItem } from "@/server/actions/recurring/save-recurring-item";
@@ -67,6 +69,7 @@ export function RecurringForm({ initial }: { initial: RecurringInput }) {
       <RecurringScheduleFields
         values={values}
         errors={errors}
+        preview={previewDates(values).map(weekdayDate)}
         onChange={patch}
       />
       {values.kind === "bill" && (

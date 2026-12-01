@@ -1,12 +1,17 @@
+# Local run: docker compose up --build  (then open http://localhost:3000)
+# On Coolify, prefer the Dockerfile build pack; see docs/deploy-coolify.md.
 services:
   nextpay:
     build: .
-    container_name: nextpay
     restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
       TZ: ${TZ:-America/Toronto}
       TRUST_PROXY: ${TRUST_PROXY:-false}
+      SETUP_CODE: ${SETUP_CODE:-}
     volumes:
-      - ./data:/data
+      - nextpay-data:/data
+
+volumes:
+  nextpay-data:

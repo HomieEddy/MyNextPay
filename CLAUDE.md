@@ -49,7 +49,7 @@ Before saying a task is done, run: `pnpm typecheck && pnpm check && pnpm test`. 
 | Styling | Tailwind CSS 4, with design tokens defined once in `src/app/globals.css` under `@theme` |
 | Motion | `motion` (Motion for React) for sheets, springs and number count-ups. Plain CSS for simple transitions |
 | Charts | Hand-written SVG (donut) and HTML bars. No chart library |
-| PWA | `app/manifest.ts` plus Serwist (`@serwist/next`) for the service worker |
+| PWA | `app/manifest.ts` plus a hand-written `public/sw.js` (static assets and the offline page only, never money data) |
 | Dates | `date-fns`, operating on plain calendar dates (see "Money and dates") |
 | Tests | Vitest for unit and integration tests, Playwright for end-to-end |
 | Lint/format | Biome (one tool, no ESLint or Prettier) |
@@ -76,7 +76,6 @@ src/
       cycles/  calendar/  recurring/  settings/
     api/health/route.ts   # Docker healthcheck
     manifest.ts
-    sw.ts                 # Serwist service worker entry
   domain/                 # PURE business logic. No React, no DB, no Next imports.
     money.ts              # cents helpers, formatting
     dates.ts              # calendar-date helpers (ISO yyyy-mm-dd)
@@ -84,7 +83,7 @@ src/
     schedules.ts          # expand recurring schedules into occurrences
     safe-to-spend.ts      # the formulas for Simple and Ledger modes, daily allowance
     status.ts             # healthy / tight / deficit
-    forecast.ts           # next N cycles (step 3)
+    set-asides.ts         # per-paycheck bill set-asides (sinking funds)
   server/                 # server code. Auth and actions import "server-only"; db and repos don't, so scripts and tests can use them
     db/schema.ts  db/client.ts
     sample/               # the sample data set (same as the mockup) and its loader
@@ -146,7 +145,10 @@ Each rule above needs at least one unit test in `domain/`. When you change a rul
 - Self-hosted but reachable from a phone, so treat it as internet-facing.
 - Passwords hashed with argon2id. Never log passwords, hashes, session ids or amounts.
 - Session cookie: `httpOnly`, `secure` in production, `sameSite: "lax"`, fixed 30-day expiry. Store only a hash of the session token in the database.
-- Rate-limit login attempts (in-memory, per IP: 5 per 15 minutes).
+- Rate-limit login attempts (in-memory, per IP: 5 per 15 minutes). Behind a proxy (`TRUST_PROXY=true`) the IP is the last `X-Forwarded-For` entry, the one the proxy appended; earlier entries are visitor-controlled.
+- `SETUP_CODE`, when set, gates first-run password creation so a fresh public deploy can't be claimed by someone else.
+- Security headers (nosniff, frame-ancestors none, referrer policy, HSTS) are set for every route in `next.config.ts`.
+- Lost password: `node scripts/reset-password.mjs` inside the container (it also deletes every session).
 - Server actions check the session themselves; never rely on the proxy alone.
 - Session tokens are random and only their hash is stored, so no signing secret is needed. Config comes from env (see `.env.example`); never commit `.env`.
 
@@ -207,7 +209,9 @@ Plugins this project uses (enabled in `.claude/settings.json`): **frontend-desig
 ## Deployment (homelab)
 
 - `Dockerfile`: multi-stage on `node:22-bookworm-slim` (needed for `better-sqlite3`'s native build), runs as a non-root user, exposes 3000, `HEALTHCHECK` on `/api/health`.
-- `compose.yaml`: one service, volume `./data:/data`, env `TZ` and `TRUST_PROXY`, `restart: unless-stopped`.
+- `Dockerfile` runs as uid/gid 1001 and also ships `scripts/reset-password.mjs`.
+- `compose.yaml`: one service, named volume `nextpay-data:/data`, env `TZ`, `TRUST_PROXY` and `SETUP_CODE`, `restart: unless-stopped`.
+- Coolify: Dockerfile build pack, port 3000, persistent storage at `/data`, `TRUST_PROXY=true`. Steps are in the README.
 - HTTPS is required for PWA install on a phone. Put a reverse proxy (Caddy, Traefik, Nginx Proxy Manager) or Tailscale in front. The app trusts `X-Forwarded-Proto` only when `TRUST_PROXY=true`.
 
 ## Decisions that override the PRD

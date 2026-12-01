@@ -1,9 +1,14 @@
 node_modules
 .next
 .git
+.github
+.claude
 data
 test-results
 playwright-report
+tests
+docs
+*.md
+!README.md
 .env*
 !.env.example
-docs

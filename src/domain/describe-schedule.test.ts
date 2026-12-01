@@ -23,6 +23,7 @@ describe("describeSchedule", () => {
       describeSchedule({
         kind: "monthly",
         dayOfMonth: 28,
+        everyMonths: 1,
         startDate: "2026-01-01",
       }),
     ).toBe("Monthly on the 28th");
@@ -49,5 +50,17 @@ describe("describeSchedule", () => {
         startDate: "2026-01-01",
       }),
     ).toBe("Every 60 days");
+  });
+
+  it("names quarterly and yearly bills", () => {
+    const every = (everyMonths: number) =>
+      describeSchedule({
+        kind: "monthly",
+        dayOfMonth: 15,
+        everyMonths,
+        startDate: "2026-01-01",
+      });
+    expect(every(3)).toBe("Every 3 months on the 15th");
+    expect(every(12)).toBe("Yearly on the 15th");
   });
 });

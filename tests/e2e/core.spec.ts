@@ -80,6 +80,20 @@ test("mark all paid ticks every bill", async ({ page }) => {
   ).toBeHidden();
 });
 
+test("adding a bill every 2 Mondays", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/recurring/new");
+  await page.getByLabel("Name").fill("Daycare");
+  await page.getByLabel("Amount").fill("400");
+  await page.getByRole("radio", { name: "Weekly" }).click();
+  await page.getByRole("radio", { name: "Mon", exact: true }).click();
+  await page.getByLabel(/Every how many weeks/).fill("2");
+  await expect(page.getByText(/Next dates: Mon,/)).toBeVisible();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page).toHaveURL(/\/recurring$/);
+  await expect(page.getByText("Every 2 weeks on Monday")).toBeVisible();
+});
+
 test("backup, sample data, restore and erase", async ({ page }) => {
   await signIn(page);
   await page.goto("/settings");

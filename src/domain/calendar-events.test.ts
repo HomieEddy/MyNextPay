@@ -7,7 +7,12 @@ const rent: ScheduledItem = {
   name: "Rent",
   category: "Home",
   amount: 120000,
-  schedule: { kind: "monthly", dayOfMonth: 1, startDate: "2026-01-01" },
+  schedule: {
+    kind: "monthly",
+    dayOfMonth: 1,
+    everyMonths: 1,
+    startDate: "2026-01-01",
+  },
   autoPay: false,
 };
 

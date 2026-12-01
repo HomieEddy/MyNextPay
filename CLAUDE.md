@@ -120,7 +120,7 @@ tests/
 - **Status:** `healthy` when safeToSpend ≥ floor, `tight` when 0 ≤ safeToSpend < floor, `deficit` when safeToSpend < 0. Always show the label text, never color alone.
 - **Paying a bill doesn't change safe-to-spend.** The money was already reserved. Marking paid only changes its state (and in Ledger mode, records the payment).
 - **Auto-pay bills** are marked paid automatically once their due date arrives (computed on read, not by a cron job).
-- **Schedules:** a weekday every 1 to 4 weeks, a day of the month (1st to 31st; months without that day use their last day), or every N days from a start date.
+- **Schedules:** a weekday every 1 to 52 weeks (2 = every other week, like a biweekly paycheck), a day of the month every 1 to 24 months (3 = quarterly, 12 = yearly; months without that day use their last day), or every N days. Each is anchored on its first date: weeks count from the first matching weekday on or after it, months from its month. A bill can fall more than once in a cycle; its set-aside covers every occurrence.
 - **Every figure is traceable.** Anything that shows a total must be able to show the items that make it up.
 
 Each rule above needs at least one unit test in `domain/`. When you change a rule, change its test first.

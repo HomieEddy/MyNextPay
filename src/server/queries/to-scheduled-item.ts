@@ -15,6 +15,7 @@ export function toSchedule(row: RecurringItem): Schedule {
       return {
         kind: "monthly",
         dayOfMonth: row.dayOfMonth ?? 1,
+        everyMonths: row.everyMonths ?? 1,
         startDate: row.startDate,
       };
     case "interval":

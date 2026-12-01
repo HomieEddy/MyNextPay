@@ -13,6 +13,7 @@ const paydays = paydaysBetween(
 const rentSchedule: Schedule = {
   kind: "monthly",
   dayOfMonth: 1,
+  everyMonths: 1,
   startDate: "2026-01-01",
 };
 type Bill = { amount: number; schedule: Schedule };
@@ -92,5 +93,68 @@ describe("planBillFund", () => {
     expect(planBillFund(groceries, weekly, 4).setAside).toEqual([
       10000, 10000, 10000, 10000,
     ]);
+  });
+
+  it("sets aside for both weekly bills that land in a biweekly cycle", () => {
+    const lunches: Bill = {
+      amount: 5000,
+      schedule: {
+        kind: "weekly",
+        weekday: 1,
+        everyWeeks: 1,
+        startDate: "2026-01-05",
+      },
+    };
+    const fund = planBillFund(lunches, paydays, 6);
+    expect(fund.setAside).toEqual([10000, 10000, 10000, 10000, 10000, 10000]);
+    expect(alwaysCovered(lunches, 52)).toBe(true);
+  });
+
+  it("covers a bill every 2 Mondays on monthly pay, with 2 or 3 in a cycle", () => {
+    const monthlyPay = paydaysBetween(
+      "2026-11-01",
+      "monthly",
+      "2026-11-01",
+      "2029-01-01",
+    );
+    const daycare: Bill = {
+      amount: 40000,
+      schedule: {
+        kind: "weekly",
+        weekday: 1,
+        everyWeeks: 2,
+        startDate: "2026-11-02",
+      },
+    };
+    const fund = planBillFund(daycare, monthlyPay, 13);
+    let balance = 0;
+    for (let k = 0; k < 13; k++) {
+      balance += fund.setAside[k] ?? 0;
+      balance -=
+        occurrencesBetween(
+          daycare.schedule,
+          monthlyPay[k] ?? "",
+          addDays(monthlyPay[k + 1] ?? "", -1),
+        ).length * daycare.amount;
+      expect(balance).toBeGreaterThanOrEqual(0);
+    }
+    expect(fund.setAside[0]).toBe(3 * 40000);
+    // 26 payments a year over 12 paychecks is about 86,667 each.
+    expect(Math.max(...fund.setAside.slice(1))).toBeLessThan(90000);
+  });
+
+  it("spreads a quarterly bill over the paychecks before it", () => {
+    const quarterly: Bill = {
+      amount: 30000,
+      schedule: {
+        kind: "monthly",
+        dayOfMonth: 15,
+        everyMonths: 3,
+        startDate: "2027-02-01",
+      },
+    };
+    expect(alwaysCovered(quarterly, 26)).toBe(true);
+    const shares = planBillFund(quarterly, paydays, 26).setAside;
+    expect(Math.max(...shares)).toBeLessThan(30000 / 6);
   });
 });

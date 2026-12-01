@@ -6,6 +6,7 @@ describe("monthly schedules", () => {
     const rent = {
       kind: "monthly",
       dayOfMonth: 1,
+      everyMonths: 1,
       startDate: "2026-01-01",
     } as const;
     expect(occurrencesBetween(rent, "2026-11-20", "2026-12-03")).toEqual([
@@ -17,6 +18,7 @@ describe("monthly schedules", () => {
     const bill = {
       kind: "monthly",
       dayOfMonth: 31,
+      everyMonths: 1,
       startDate: "2026-01-01",
     } as const;
     expect(occurrencesBetween(bill, "2026-02-01", "2026-04-30")).toEqual([
@@ -30,6 +32,7 @@ describe("monthly schedules", () => {
     const bill = {
       kind: "monthly",
       dayOfMonth: 15,
+      everyMonths: 1,
       startDate: "2026-11-20",
     } as const;
     expect(occurrencesBetween(bill, "2026-11-01", "2026-12-31")).toEqual([
@@ -86,5 +89,76 @@ describe("interval schedules", () => {
       startDate: "2026-10-15",
     } as const;
     expect(occurrencesBetween(broken, "2026-11-01", "2026-12-31")).toEqual([]);
+  });
+});
+
+describe("every few months", () => {
+  it("keeps a quarterly rhythm from the start month", () => {
+    const tax = {
+      kind: "monthly",
+      dayOfMonth: 15,
+      everyMonths: 3,
+      startDate: "2026-02-01",
+    } as const;
+    expect(occurrencesBetween(tax, "2026-06-01", "2027-03-31")).toEqual([
+      "2026-08-15",
+      "2026-11-15",
+      "2027-02-15",
+    ]);
+  });
+
+  it("repeats yearly as every 12 months, using the last day in February", () => {
+    const renewal = {
+      kind: "monthly",
+      dayOfMonth: 29,
+      everyMonths: 12,
+      startDate: "2028-02-01",
+    } as const;
+    expect(occurrencesBetween(renewal, "2028-01-01", "2030-12-31")).toEqual([
+      "2028-02-29",
+      "2029-02-28",
+      "2030-02-28",
+    ]);
+  });
+
+  it("skips the start month when the day is before the start date", () => {
+    const bill = {
+      kind: "monthly",
+      dayOfMonth: 5,
+      everyMonths: 2,
+      startDate: "2026-11-20",
+    } as const;
+    expect(occurrencesBetween(bill, "2026-11-01", "2027-03-31")).toEqual([
+      "2027-01-05",
+      "2027-03-05",
+    ]);
+  });
+
+  it("crosses a year boundary", () => {
+    const bill = {
+      kind: "monthly",
+      dayOfMonth: 1,
+      everyMonths: 6,
+      startDate: "2026-07-01",
+    } as const;
+    expect(occurrencesBetween(bill, "2026-12-01", "2027-08-01")).toEqual([
+      "2027-01-01",
+      "2027-07-01",
+    ]);
+  });
+});
+
+describe("every other week", () => {
+  it("falls every second Monday, even many weeks out", () => {
+    const daycare = {
+      kind: "weekly",
+      weekday: 1,
+      everyWeeks: 2,
+      startDate: "2026-11-30",
+    } as const;
+    expect(occurrencesBetween(daycare, "2027-06-01", "2027-06-30")).toEqual([
+      "2027-06-14",
+      "2027-06-28",
+    ]);
   });
 });

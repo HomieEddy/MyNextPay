@@ -15,7 +15,12 @@ export const SAMPLE_SETTINGS: SettingsInput = {
 };
 
 const monthly = (dayOfMonth: number) =>
-  ({ scheduleKind: "monthly", dayOfMonth, startDate: "2026-01-01" }) as const;
+  ({
+    scheduleKind: "monthly",
+    dayOfMonth,
+    everyMonths: 1,
+    startDate: "2026-01-01",
+  }) as const;
 
 export const SAMPLE_RECURRING: RecurringItemInput[] = [
   {

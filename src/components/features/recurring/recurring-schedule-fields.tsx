@@ -1,6 +1,7 @@
 import { Segmented } from "@/components/ui/segmented";
 import { TextField } from "@/components/ui/text-field";
 import type { RecurringInput } from "@/lib/schemas/recurring";
+import { RecurringNumberField } from "./recurring-number-field";
 
 const WEEKDAYS = [
   { value: 0, label: "Sun" },
@@ -15,10 +16,16 @@ const WEEKDAYS = [
 type Props = {
   values: RecurringInput;
   errors: Record<string, string>;
+  preview: string[];
   onChange: (patch: Partial<RecurringInput>) => void;
 };
 
-export function RecurringScheduleFields({ values, errors, onChange }: Props) {
+export function RecurringScheduleFields({
+  values,
+  errors,
+  preview,
+  onChange,
+}: Props) {
   return (
     <>
       <Segmented
@@ -31,21 +38,6 @@ export function RecurringScheduleFields({ values, errors, onChange }: Props) {
           { value: "interval", label: "Every N days" },
         ]}
       />
-      {values.scheduleKind === "monthly" && (
-        <TextField
-          label="Day of the month (1 to 31)"
-          name="dayOfMonth"
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={31}
-          value={values.dayOfMonth}
-          onChange={(event) =>
-            onChange({ dayOfMonth: Number(event.target.value) })
-          }
-          error={errors.dayOfMonth}
-        />
-      )}
       {values.scheduleKind === "weekly" && (
         <>
           <Segmented
@@ -57,30 +49,44 @@ export function RecurringScheduleFields({ values, errors, onChange }: Props) {
               label: day.label,
             }))}
           />
-          <Segmented
-            label="Every how many weeks"
-            value={String(values.everyWeeks)}
-            onChange={(weeks) => onChange({ everyWeeks: Number(weeks) })}
-            options={[1, 2, 3, 4].map((weeks) => ({
-              value: String(weeks),
-              label: weeks === 1 ? "Every week" : `Every ${weeks}`,
-            }))}
+          <RecurringNumberField
+            label="Every how many weeks (2 for every other week)"
+            name="everyWeeks"
+            max={52}
+            value={values.everyWeeks}
+            error={errors.everyWeeks}
+            onChange={(everyWeeks) => onChange({ everyWeeks })}
+          />
+        </>
+      )}
+      {values.scheduleKind === "monthly" && (
+        <>
+          <RecurringNumberField
+            label="Day of the month (1 to 31)"
+            name="dayOfMonth"
+            max={31}
+            value={values.dayOfMonth}
+            error={errors.dayOfMonth}
+            onChange={(dayOfMonth) => onChange({ dayOfMonth })}
+          />
+          <RecurringNumberField
+            label="Every how many months (3 for quarterly, 12 for yearly)"
+            name="everyMonths"
+            max={24}
+            value={values.everyMonths}
+            error={errors.everyMonths}
+            onChange={(everyMonths) => onChange({ everyMonths })}
           />
         </>
       )}
       {values.scheduleKind === "interval" && (
-        <TextField
+        <RecurringNumberField
           label="Every how many days"
           name="everyDays"
-          type="number"
-          inputMode="numeric"
-          min={1}
           max={366}
           value={values.everyDays}
-          onChange={(event) =>
-            onChange({ everyDays: Number(event.target.value) })
-          }
           error={errors.everyDays}
+          onChange={(everyDays) => onChange({ everyDays })}
         />
       )}
       <TextField
@@ -91,6 +97,11 @@ export function RecurringScheduleFields({ values, errors, onChange }: Props) {
         onChange={(event) => onChange({ startDate: event.target.value })}
         error={errors.startDate}
       />
+      {preview.length > 0 && (
+        <p className="hint" aria-live="polite">
+          Next dates: {preview.join(" · ")}
+        </p>
+      )}
     </>
   );
 }

@@ -3,6 +3,7 @@ import { CreatePasswordForm } from "@/components/features/auth/create-password-f
 import { WelcomeArt } from "@/components/features/auth/welcome-art";
 import { IntroHeading } from "@/components/ui/intro-heading";
 import { createPassword } from "@/server/actions/auth/create-password";
+import { setupCodeRequired } from "@/server/auth/setup-code";
 import { getDb } from "@/server/db/client";
 import { userExists } from "@/server/repos/user-repo";
 
@@ -16,7 +17,10 @@ export default function OnboardingPage() {
         title="Lock it down"
         intro="NextPay runs on your own server. Choose a password so only you can open it."
       />
-      <CreatePasswordForm action={createPassword} />
+      <CreatePasswordForm
+        action={createPassword}
+        askSetupCode={setupCodeRequired()}
+      />
     </>
   );
 }

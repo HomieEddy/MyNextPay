@@ -72,75 +72,73 @@ The database is created at `./data/nextpay.db` and migrations run on start.
 
 ## Self-hosting
 
-NextPay is meant to run on a home server, NAS or small VPS, and be opened from your phone and computer.
+NextPay is meant to run on a home server, NAS or small VPS, and be opened from your phone and computer. It's one container with one persistent folder (`/data`, holding the SQLite file).
 
-### 1. Start the container
-
-```bash
-git clone https://github.com/HomieEddy/MyNextPay.git nextpay
-cd nextpay
-mkdir -p data && sudo chown 999:999 data
-docker compose up -d --build
-```
-
-The container runs as a non-root user (uid 999), so the `data` folder must be writable by it. If the logs (`docker compose logs nextpay`) show a permission error on `/data`, the `chown` step above is the fix. To confirm the user id on your build, run `docker compose run --rm --entrypoint id nextpay`.
-
-The app listens on port 3000. Check it's up with `curl http://localhost:3000/api/health`; Docker also runs that health check on its own.
-
-There's no default password and no admin account. Open the app and the first visit asks you to choose a password. **Do this right away**, before exposing the app to anyone else on your network.
-
-### 2. Configure
-
-Set these in `compose.yaml`, or in a `.env` file next to it:
+### Configuration
 
 | Variable | Default | What it does |
 |---|---|---|
 | `TZ` | `America/Toronto` | Your time zone. It decides what "today" is, so paydays and due dates roll over at your midnight. |
-| `TRUST_PROXY` | `false` | Set to `true` only when NextPay sits behind a reverse proxy. Login rate limiting (5 tries per 15 minutes) then uses the visitor's real IP from `X-Forwarded-For` instead of treating everyone as one visitor. |
+| `TRUST_PROXY` | `false` | Set to `true` when NextPay sits behind a reverse proxy (Coolify, Caddy, Traefik, Nginx). Login rate limiting (5 tries per 15 minutes) then counts each visitor separately, using the address your proxy adds to `X-Forwarded-For`. |
+| `SETUP_CODE` | empty | Recommended on a fresh deploy. The first-run password screen asks for this code, so nobody who finds the URL before you can claim the app. You can remove it once your password is set. |
 | `DATABASE_PATH` | `/data/nextpay.db` | Where the SQLite file lives inside the container. You shouldn't need to change it. |
 
-There's no secret key to generate. Session tokens are random and only their hash is stored.
+There's no secret key to generate. Session tokens are random and only their hash is stored. See [.env.example](.env.example).
 
-### 3. Put HTTPS in front
+### Option A: Coolify
 
-HTTPS isn't optional. The session cookie is marked `Secure`, so browsers won't keep you signed in over plain `http://` (except on `localhost`), and phones only offer to install the app over HTTPS.
+1. In Coolify, **New Resource → Private Repository (with GitHub App)**, pick `MyNextPay`, branch `main`, and set **Build Pack** to **Dockerfile**.
+2. **General:** set **Ports Exposes** to `3000` and your **Domain**, for example `https://nextpay.example.com`. Coolify's proxy gets the HTTPS certificate.
+3. **Persistent Storage → Add → Volume Mount:** name `nextpay-data`, destination path `/data`. Without this, every redeploy starts from an empty database.
+4. **Environment Variables:** `TZ` (your time zone), `TRUST_PROXY=true`, and `SETUP_CODE` set to a long random string (`openssl rand -hex 16`).
+5. **Deploy.** Coolify uses the image's built-in health check (`/api/health`). When it shows healthy, open your domain, enter the setup code, and choose your password.
+6. Optional: turn on **Auto Deploy** so every merge to `main` redeploys. Migrations run automatically on start.
 
-Pick whichever fits your setup:
-
-**Tailscale** (easiest if you already use it, private to your tailnet):
+### Option B: Docker Compose
 
 ```bash
-tailscale serve --bg 3000
+git clone https://github.com/HomieEddy/MyNextPay.git nextpay
+cd nextpay
+SETUP_CODE=$(openssl rand -hex 16) && echo "Setup code: $SETUP_CODE"
+SETUP_CODE=$SETUP_CODE docker compose up -d --build
 ```
 
-Then open `https://<machine-name>.<tailnet>.ts.net` from any device on your tailnet.
+Data lives in the `nextpay-data` Docker volume. The container runs as a non-root user with uid/gid 1001; if you swap the volume for a bind mount such as `./data:/data`, run `sudo chown -R 1001:1001 data` first.
 
-**Caddy** (gets a certificate for you automatically):
+Check it's up with `curl http://localhost:3000/api/health`.
 
-```
-nextpay.example.com {
-    reverse_proxy localhost:3000
-}
-```
+### Keeping it private
 
-Traefik or Nginx Proxy Manager work the same way: proxy to port 3000. With any reverse proxy, set `TRUST_PROXY=true`.
+NextPay has its own password, argon2 hashing, 30-day sessions and a login rate limit, so it is built to face the internet. If you only use it from your own devices, the safest setup is to not expose it publicly at all: reach it through Tailscale (`tailscale serve --bg 3000` gives you `https://<machine>.<tailnet>.ts.net`) or a VPN to your home network. If you do give it a public domain, set `SETUP_CODE` before the first deploy and pick a long password.
 
-If you use a reverse proxy, consider binding the container to localhost only (`"127.0.0.1:3000:3000"` in `compose.yaml`) so the plain-HTTP port isn't reachable from your network.
+HTTPS isn't optional either way. The session cookie is marked `Secure`, so browsers won't keep you signed in over plain `http://` (except on `localhost`), and phones only offer to install the app over HTTPS.
 
-### 4. Install it on your phone
+### Install it on your phone
 
 - **iPhone (Safari):** open your HTTPS address, tap Share, then **Add to Home Screen**.
 - **Android (Chrome):** open your HTTPS address, then tap **Install app** in the menu.
 
 It opens full screen, like a native app. Your data stays on the server, so phone and computer always show the same numbers.
 
+### Forgot your password
+
+Open a shell in the container (Coolify: the app's **Terminal** tab; Compose: `docker compose exec nextpay sh`) and run:
+
+```bash
+node scripts/reset-password.mjs
+```
+
+It asks for a new password and signs out every device. Your money data isn't touched.
+
 ### Your data and backups
 
-Everything lives in `./data` on the host (`nextpay.db`, plus the `-wal` and `-shm` files SQLite uses while running). Rebuilding or updating the container doesn't touch it.
+Everything lives in `/data` (`nextpay.db`, plus the `-wal` and `-shm` files SQLite uses while running). Redeploying or updating the container doesn't touch it.
 
-To back up, use **Settings → Download a backup** to get one JSON file with everything. **Settings → Restore from a backup** replaces all current data with that file. You can also copy the `data` folder, but stop the container first (`docker compose stop`) so the database files are consistent.
+To back up, use **Settings → Download a backup** to get one JSON file with everything. **Settings → Restore from a backup** replaces all current data with that file. Do this now and then, and before updates: Coolify's scheduled backups cover its database services, not an app's volume.
 
 ### Updating
+
+Coolify redeploys on push (or press **Redeploy**). With Compose:
 
 ```bash
 git pull

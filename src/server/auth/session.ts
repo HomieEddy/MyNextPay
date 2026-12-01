@@ -7,9 +7,9 @@ import {
   findSession,
   insertSession,
 } from "../repos/session-repo";
+import { SESSION_COOKIE } from "./session-cookie";
 import { hashSessionToken, newSessionToken } from "./session-token";
 
-export const SESSION_COOKIE = "nextpay_session";
 const SESSION_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 

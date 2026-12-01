@@ -15,6 +15,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#f4f5f2",
+  // Lets env(safe-area-inset-*) report the iPhone home-indicator area, so the tab bar and sheets clear it.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

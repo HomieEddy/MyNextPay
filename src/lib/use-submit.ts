@@ -1,4 +1,5 @@
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import {
   type ActionResult,
   idle,
@@ -16,7 +17,11 @@ export function useSubmit<T>(
 
   function submit(input: T) {
     startTransition(async () => {
-      const next = toActionResult(await action(input));
+      const next = await action(input).then(toActionResult, () => null);
+      if (!next) {
+        toast.error("Couldn't reach NextPay. Nothing was saved.");
+        return;
+      }
       setResult(next);
       if (next.ok) onDone();
     });

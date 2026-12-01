@@ -1451,21 +1451,106 @@ a.wcard {
 .np-toast {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   margin: 0 auto;
   width: max-content;
+  max-width: calc(100vw - 32px);
   background: var(--ink);
   color: #fff;
   border-radius: 99px;
   padding: 10px 18px;
   font-size: 14px;
   font-weight: 600;
-  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.np-toast [data-icon] {
+  display: flex;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.np-toast [data-icon] svg {
+  width: 18px;
+  height: 18px;
+}
+.np-toast-ok [data-icon] {
+  color: var(--sage);
+}
+.np-toast-warn [data-icon] {
+  color: var(--orange);
+}
+.np-toast-err {
+  background: var(--red-ink);
 }
 .np-toast-act {
   border: 0;
   background: none;
   color: var(--orange2);
   font-weight: 700;
-  min-height: 32px;
+  min-height: 44px;
+  padding: 0 4px;
+}
+.np-toast-err .np-toast-act {
+  color: #fff;
+  text-decoration: underline;
+}
+
+/* Confirm dialog: docked above the home indicator on phones, centred on wider screens. */
+.np-confirm {
+  width: calc(100% - 24px);
+  max-width: 400px;
+  margin: auto auto calc(env(safe-area-inset-bottom) + 12px);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--scr);
+  color: var(--ink);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.15);
+}
+.np-confirm[open] {
+  animation: confirm-up 0.35s cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+.np-confirm::backdrop {
+  background: rgba(20, 26, 23, 0.35);
+}
+.np-confirm-in {
+  padding: 22px 20px 18px;
+}
+.np-confirm h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.np-confirm p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--mute);
+}
+.np-confirm-acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+.np-confirm-acts .btn.ghost {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.np-confirm-go {
+  background: var(--red-ink);
+}
+.row:has(+ .np-confirm:last-child) {
+  border-bottom: 0;
+}
+@keyframes confirm-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@media (min-width: 640px) {
+  .np-confirm {
+    margin: auto;
+  }
 }

@@ -15,11 +15,14 @@ export function MarkAllPaidButton({ unpaid }: { unpaid: Occurrence[] }) {
     <Button
       disabled={pending}
       onClick={() =>
-        startTransition(() =>
-          markAllPaid(unpaid).then(() => {
-            toast("All bills marked paid");
-          }),
-        )
+        startTransition(async () => {
+          const result = await markAllPaid(unpaid).catch(() => null);
+          if (!result || result.serverError || result.validationErrors) {
+            toast.error("Couldn't mark the bills paid. Try again.");
+            return;
+          }
+          toast.success("All bills marked paid");
+        })
       }
     >
       Mark all paid

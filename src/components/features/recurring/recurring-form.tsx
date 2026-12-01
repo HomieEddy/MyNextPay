@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
 import { Segmented } from "@/components/ui/segmented";
@@ -18,9 +19,11 @@ import { RecurringScheduleFields } from "./recurring-schedule-fields";
 export function RecurringForm({ initial }: { initial: RecurringInput }) {
   const router = useRouter();
   const [values, setValues] = useState(initial);
-  const { result, pending, submit } = useSubmit(saveRecurringItem, () =>
-    router.push("/recurring"),
-  );
+  const { result, pending, submit } = useSubmit(saveRecurringItem, () => {
+    router.push("/recurring");
+    const verb = values.id === undefined ? "Added" : "Saved";
+    toast.success(`${verb} ${values.name.trim()}`);
+  });
   const errors = result.ok ? {} : (result.fieldErrors ?? {});
   const patch = (change: Partial<RecurringInput>) =>
     setValues((current) => ({ ...current, ...change }));

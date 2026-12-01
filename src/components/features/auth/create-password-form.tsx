@@ -8,14 +8,24 @@ import { type ActionResult, idle } from "@/lib/action-result";
 
 type Props = {
   action: (previous: ActionResult, formData: FormData) => Promise<ActionResult>;
+  askSetupCode: boolean;
 };
 
-export function CreatePasswordForm({ action }: Props) {
+export function CreatePasswordForm({ action, askSetupCode }: Props) {
   const [state, formAction, pending] = useActionState(action, idle);
   const errors = state.ok ? {} : (state.fieldErrors ?? {});
 
   return (
     <form action={formAction}>
+      {askSetupCode && (
+        <TextField
+          label="Setup code"
+          name="setupCode"
+          autoComplete="off"
+          required
+          error={errors.setupCode}
+        />
+      )}
       <TextField
         label="Password"
         name="password"

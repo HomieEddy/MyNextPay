@@ -1,5 +1,5 @@
 # Local run: docker compose up --build  (then open http://localhost:3001)
-# On Coolify, prefer the Dockerfile build pack; see docs/deploy-coolify.md.
+# On Coolify, prefer the Dockerfile build pack; see the Self-hosting section of README.md.
 services:
   nextpay:
     build: .

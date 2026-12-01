@@ -22,7 +22,7 @@ export default async function EditRecurringPage({
       <ScreenHeading title="Edit item" />
       <RecurringForm initial={toRecurringInput(row)} />
       <div className="mt-4">
-        <RemoveButton id={row.id} />
+        <RemoveButton id={row.id} name={row.name} />
       </div>
     </>
   );

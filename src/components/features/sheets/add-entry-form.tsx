@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { AmountInput } from "@/components/ui/amount-input";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
@@ -21,9 +22,10 @@ export function AddEntryForm({
 }) {
   const router = useRouter();
   const [values, setValues] = useState(initial);
-  const { result, pending, submit } = useSubmit(logEntry, () =>
-    router.push(closeHref, { scroll: false }),
-  );
+  const { result, pending, submit } = useSubmit(logEntry, () => {
+    router.push(closeHref, { scroll: false });
+    toast.success(values.id === undefined ? "Entry logged" : "Entry saved");
+  });
   const errors = result.ok ? {} : (result.fieldErrors ?? {});
   const patch = (change: Partial<EntryFormInput>) =>
     setValues((current) => ({ ...current, ...change }));

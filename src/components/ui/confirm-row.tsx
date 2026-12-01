@@ -1,44 +1,42 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useConfirm } from "@/lib/use-confirm";
+import { ConfirmDialog } from "./confirm-dialog";
 import { RowText } from "./row-text";
 
-/** A list row for a step that replaces data. The first tap asks, the second runs it. */
+/** A list row for a step that replaces data. Tapping it asks first in a dialog. */
 export function ConfirmRow({
   title,
   hint,
-  confirmHint,
+  question,
+  warning,
+  confirmLabel,
   danger = false,
   onConfirm,
 }: {
   title: string;
   hint: string;
-  confirmHint: string;
+  question: string;
+  warning: string;
+  confirmLabel: string;
   danger?: boolean;
   onConfirm: () => Promise<void>;
 }) {
-  const [asking, setAsking] = useState(false);
-  const [pending, startTransition] = useTransition();
-  const tap = () => {
-    if (!asking) return setAsking(true);
-    startTransition(async () => {
-      await onConfirm();
-      setAsking(false);
-    });
-  };
+  const dialog = useConfirm(onConfirm);
   return (
-    <button
-      type="button"
-      className="row rowbtn"
-      disabled={pending}
-      onClick={tap}
-      onBlur={() => setAsking(false)}
-    >
-      <RowText
-        title={title}
-        hint={asking ? confirmHint : hint}
-        danger={danger}
+    <>
+      <button type="button" className="row rowbtn" onClick={dialog.ask}>
+        <RowText title={title} hint={hint} danger={danger} />
+      </button>
+      <ConfirmDialog
+        open={dialog.open}
+        title={question}
+        message={warning}
+        confirmLabel={confirmLabel}
+        pending={dialog.pending}
+        onConfirm={dialog.confirm}
+        onCancel={dialog.cancel}
       />
-    </button>
+    </>
   );
 }

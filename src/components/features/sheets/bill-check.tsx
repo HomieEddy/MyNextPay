@@ -1,6 +1,7 @@
 "use client";
 
 import { useOptimistic, useTransition } from "react";
+import { toast } from "sonner";
 import { setBillPaid } from "@/server/actions/bills/set-bill-paid";
 
 /** The round tick that marks one bill occurrence paid or unpaid. */
@@ -22,7 +23,11 @@ export function BillCheck({
   const toggle = () =>
     startTransition(async () => {
       setShown(!shown);
-      await setBillPaid({ itemId, dueDate, paid: !shown });
+      const result = await setBillPaid({ itemId, dueDate, paid: !shown }).catch(
+        () => null,
+      );
+      if (!result || result.serverError || result.validationErrors)
+        toast.error(`Couldn't update ${name}. Try again.`);
     });
 
   return (

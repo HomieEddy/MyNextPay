@@ -94,6 +94,20 @@ test("adding a bill every 2 Mondays", async ({ page }) => {
   await expect(page.getByText("Every 2 weeks on Monday")).toBeVisible();
 });
 
+test("deleting a recurring bill asks first", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/recurring");
+  await page.getByRole("link", { name: /Daycare/ }).click();
+  await page.getByRole("button", { name: "Delete" }).click();
+  const confirm = page.getByRole("dialog", { name: "Delete Daycare?" });
+  await confirm.getByRole("button", { name: "Cancel" }).click();
+  await expect(confirm).toBeHidden();
+  await page.getByRole("button", { name: "Delete" }).click();
+  await confirm.getByRole("button", { name: "Delete" }).click();
+  await expect(page).toHaveURL(/\/recurring$/);
+  await expect(page.getByText("Deleted Daycare")).toBeVisible();
+});
+
 test("backup, sample data, restore and erase", async ({ page }) => {
   await signIn(page);
   await page.goto("/settings");
@@ -101,21 +115,22 @@ test("backup, sample data, restore and erase", async ({ page }) => {
   await page.getByRole("link", { name: /Download a backup/ }).click();
   const file = await (await downloading).path();
 
-  const sample = page.getByRole("button", { name: /Reload sample data/ });
-  await sample.click();
-  await sample.click();
+  await page.getByRole("button", { name: /Reload sample data/ }).click();
+  const confirm = page.getByRole("dialog");
+  await confirm.getByRole("button", { name: "Replace with sample" }).click();
+  await expect(page.getByText("Sample data reloaded")).toBeVisible();
   await page.goto("/recurring");
   await expect(page.getByText("Internet").first()).toBeVisible();
 
   await page.goto("/settings");
   await page.locator('input[type="file"]').setInputFiles(file);
+  await confirm.getByRole("button", { name: "Restore" }).click();
   await expect(page.getByText("Backup restored")).toBeVisible();
   await page.goto("/recurring");
   await expect(page.getByText("Internet")).toHaveCount(0);
 
   await page.goto("/settings");
-  const erase = page.getByRole("button", { name: /Erase everything/ });
-  await erase.click();
-  await erase.click();
+  await page.getByRole("button", { name: /Erase everything/ }).click();
+  await confirm.getByRole("button", { name: "Erase everything" }).click();
   await expect(page).toHaveURL(/\/setup/);
 });
